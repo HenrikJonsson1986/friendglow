@@ -2,18 +2,7 @@ Messages you can paste to your friends.
 
 ---
 
-**Option A - CurseForge app (automatic updates, once the addon is approved on CurseForge)**
-
-1. Install the free CurseForge app and open it.
-2. Click World of Warcraft, and make sure the dropdown at the top says **Forever**.
-3. Go to Browse, search **FriendGlow**, click Install.
-4. Start the game. At character select, click AddOns and make sure FriendGlow is ticked.
-
-Updates: click **Update all** under My Addons now and then, or switch on automatic updates in the app's Settings.
-
----
-
-**Option B - direct download (works right away, Windows)**
+**Install (Windows)**
 
 1. Download: https://github.com/HenrikJonsson1986/friendglow/releases/latest/download/FriendGlow-Installer.zip
 2. Right-click the zip, choose "Extract All...", open the extracted folder.

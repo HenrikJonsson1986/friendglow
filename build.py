@@ -7,12 +7,12 @@ Usage:
 
 --bump takes major, minor or patch. --notes can be given several times (one bullet each).
 Output goes in dist/:
-  FriendGlow-<version>.zip   upload this to CurseForge
+  FriendGlow-<version>.zip   the plain addon zip (also on the GitHub release)
   FriendGlow-Installer.zip   for friends: addon + double-click Windows installer
-  release-notes.md              the text to paste into the upload form for this version
+  release-notes.md              the GitHub release text for this version
 
-The zip has one top-level folder, FriendGlow/, which is what CurseForge and addon
-managers expect. The version lives in the ## Version line of the .toc.
+The zip has one top-level folder, FriendGlow/, which is what addon managers and
+manual installs expect. The version lives in the ## Version line of the .toc.
 """
 import argparse
 import re
