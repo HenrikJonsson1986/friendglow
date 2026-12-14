@@ -2,7 +2,7 @@
 ## Title: FriendGlow
 ## Notes: Give friends a coloured glow on raid frames and nameplates. Right-click a player and choose Highlight, or type /fglow. Only you need the addon.
 ## Author: Henrik
-## Version: 0.1.0
+## Version: 0.1.1
 ## IconTexture: Interface\AddOns\FriendGlow\Media\icon
 ## SavedVariables: FriendGlowDB
 

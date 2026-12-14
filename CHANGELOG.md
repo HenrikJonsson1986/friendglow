@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.1
 - The highlight is now an even coloured border (a solid line and a soft band) instead of a stretched glow texture, so it looks the same on wide nameplates and on raid frames of any size.
 
 ## 0.1.0
