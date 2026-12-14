@@ -1,23 +1,23 @@
 # FriendGlow
 
 ![Illustration](art/preview.jpg)
-*An illustration of the idea. In game the glow is on raid frames and nameplates.*
+*An illustration of the idea. In game the highlight is a coloured border on raid frames and nameplates.*
 
-Find your friends at a glance. Put a name on your list, pick a colour, and that player gets a soft glow in your colour on the raid frames and around their nameplate. Made for busy battlegrounds, but it works everywhere.
+Find your friends at a glance. Put a name on your list, pick a colour, and that player gets a border in your colour on the raid frames and around their nameplate. Made for busy battlegrounds, but it works everywhere.
 
-**Only you need the addon.** Nothing is sent to anyone, and the glow is only on your screen.
+**Only you need the addon.** Nothing is sent to anyone, and the border is only on your screen.
 
 ## How to use
 - Right-click a player's portrait, raid frame, or name in chat and choose **Highlight**. Right-click again for **Highlight colour** or **Remove highlight**.
 - Or type `/fglow add Fader Tom green`. Spaces and capital letters in names don't matter, and it works on any realm.
 - `/fglow remove <name>`, `/fglow list`, `/fglow colors`
 - Colours: green, blue, pink, orange, cyan, purple, yellow, red, white, or a hex code like `ff8800`.
-- Creatures can be highlighted too (right-click their portrait): every creature with that name glows.
+- Creatures can be highlighted too (right-click their portrait): every creature with that name gets the border.
 
 ## Good to know
 - Friendly nameplates are off by default in WoW: Shift+V turns them on.
-- In some instances the game hides friendly nameplates from addons. Then the raid frame still glows.
-- WoW doesn't let addons draw on the characters themselves, so the glow is on the frames and nameplates (the picture above is an illustration of the idea).
+- In some instances the game hides friendly nameplates from addons. Then the raid frame still shows the border.
+- WoW doesn't let addons draw on the characters themselves, so the border is on the frames and nameplates (the picture above is an illustration of the idea).
 
 ## Install (Windows)
 1. Download the installer: https://github.com/HenrikJonsson1986/friendglow/releases/latest/download/FriendGlow-Installer.zip
@@ -33,16 +33,16 @@ Find your friends at a glance. Put a name on your list, pick a colour, and that 
 FriendGlow sends nothing over the network and talks to no websites. Your list is saved in the game's saved settings for your account.
 
 ## Credits
-The addon code is MIT. The glow uses the game's own glow art; the icon was made for FriendGlow.
+The addon code is MIT. The icon was made for FriendGlow.
 
 ---
 
 # Developer notes
 
-WoW: Forever addon (Interface 16001): a list of names with a colour each; those players get a soft glow in that colour on Blizzard's raid and party frames and around their nameplate. Right-click menus add Highlight / Highlight colour / Remove highlight. Works alone: nothing is sent to other players. What it does for players: the top of this file. Messages for friends: `FRIENDS_INSTALL.md`.
+WoW: Forever addon (Interface 16001): a list of names with a colour each; those players get a border in that colour on Blizzard's raid and party frames and around their nameplate. Right-click menus add Highlight / Highlight colour / Remove highlight. Works alone: nothing is sent to other players. What it does for players: the top of this file. Messages for friends: `FRIENDS_INSTALL.md`.
 
 ## Layout
-- `FriendGlow/`: the addon. `FriendGlow.lua` (list, glow, `/fglow`), `Menu.lua` (right-click entries via `Menu.ModifyMenu`), `Media/icon.tga`.
+- `FriendGlow/`: the addon. `FriendGlow.lua` (list, border, `/fglow`), `Menu.lua` (right-click entries via `Menu.ModifyMenu`), `Media/icon.tga`.
 - `installer/`: the friends' double-click installer (`Install FriendGlow.bat` runs `install.ps1`).
 - `art/`: `STYLE.md`, `comfy.py` (paints with ComfyUI on the worker PC), `make_icon.py`, `preview.jpg`. Paintings go to `art/source/` (not in git).
 - `build.py`: builds the zips; `.github/workflows/release.yml` publishes a GitHub release for each version tag.

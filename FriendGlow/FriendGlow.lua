@@ -1,11 +1,11 @@
--- FriendGlow: a list of names, each with a colour. Those players (or creatures) get a soft
--- glow in that colour on Blizzard's raid and party frames and around their nameplate, so
+-- FriendGlow: a list of names, each with a colour. Those players (or creatures) get a border
+-- in that colour on Blizzard's raid and party frames and around their nameplate, so
 -- friends are easy to find in a battleground or anywhere else. Only you need the addon:
--- nothing is sent to anyone, and nobody else sees the glow.
+-- nothing is sent to anyone, and nobody else sees the border.
 --
 -- Names are matched without spaces and capital letters, on any realm, so "Fader Tom" finds
 -- Fadertom. The list is saved for your whole account (FriendGlowDB.names).
--- Friendly nameplates can be forbidden to addons in instances; then only the raid frame glows.
+-- Friendly nameplates can be forbidden to addons in instances; then only the raid frame shows it.
 --
 -- /fglow add Fader Tom green    add a name, or change its colour
 -- /fglow remove Fader Tom       take a name off the list
@@ -16,9 +16,13 @@
 
 local _, ns = ...
 
-local GLOW_ATLAS = "bags-glow-white" -- the white glow around new bag items, tinted per friend
-local GLOW_ALPHA = 0.9
-local PLATE_GLOW_PAD = 10 -- pixels the nameplate glow reaches past the health bar
+-- The highlight is a frame of even thickness on all four sides, built from four strips per
+-- ring, so it never stretches the way one scaled texture does: a solid line plus a fainter
+-- band next to it that reads as a soft glow. Sizes are UI units, at least one pixel each.
+local LINE = 2 -- solid line
+local SOFT = 3 -- fainter band
+local SOFT_ALPHA = 0.35
+local PLATE_GAP = 1 -- space between the nameplate health bar and the line
 
 -- Colour names for the commands, in the order new names get them.
 local COLOR_ORDER = { "green", "blue", "pink", "orange", "cyan", "purple", "yellow", "red", "white" }
@@ -36,7 +40,6 @@ local COLORS = {
 
 local plates = {} -- nameplate unit token -> nameplate frame, while shown
 local unitFrames = setmetatable({}, { __mode = "k" })
-local glowAtlas -- true once checked that GLOW_ATLAS exists, false if it doesn't
 
 -- "Fader Tom" -> "fadertom": how names are compared.
 local function Key(name)
@@ -86,62 +89,96 @@ end
 
 ---------------------------------------------------------------- display
 
-local function NewGlow(parent, layer)
-    local tex = parent:CreateTexture(nil, layer)
-    if glowAtlas == nil then
-        glowAtlas = C_Texture.GetAtlasInfo(GLOW_ATLAS) ~= nil
+-- One ring: four strips around `anchor`. `outer` is how far the ring's outer edge sits outside
+-- the anchor's edge (negative: inside it), `size` its thickness. The strips don't overlap at
+-- the corners, so a see-through ring is evenly bright all the way round.
+local function NewRing(parent, layer, sublevel, anchor, outer, size)
+    local inner = outer - size
+    local ring = {}
+    for i = 1, 4 do
+        local tex = parent:CreateTexture(nil, layer, nil, sublevel)
+        tex:SetColorTexture(1, 1, 1, 1)
+        ring[i] = tex
     end
-    if glowAtlas then
-        tex:SetAtlas(GLOW_ATLAS)
-    else
-        tex:SetColorTexture(1, 1, 1, 0.35) -- no glow art in this client: a plain tint
-    end
-    tex:SetBlendMode("ADD")
-    tex:Hide()
-    return tex
+    local top, bottom, left, right = ring[1], ring[2], ring[3], ring[4]
+    top:SetPoint("TOPLEFT", anchor, "TOPLEFT", -outer, outer)
+    top:SetPoint("TOPRIGHT", anchor, "TOPRIGHT", outer, outer)
+    PixelUtil.SetHeight(top, size, 1)
+    bottom:SetPoint("BOTTOMLEFT", anchor, "BOTTOMLEFT", -outer, -outer)
+    bottom:SetPoint("BOTTOMRIGHT", anchor, "BOTTOMRIGHT", outer, -outer)
+    PixelUtil.SetHeight(bottom, size, 1)
+    left:SetPoint("TOPLEFT", anchor, "TOPLEFT", -outer, inner)
+    left:SetPoint("BOTTOMLEFT", anchor, "BOTTOMLEFT", -outer, -inner)
+    PixelUtil.SetWidth(left, size, 1)
+    right:SetPoint("TOPRIGHT", anchor, "TOPRIGHT", outer, inner)
+    right:SetPoint("BOTTOMRIGHT", anchor, "BOTTOMRIGHT", outer, -inner)
+    PixelUtil.SetWidth(right, size, 1)
+    return ring
 end
 
-local function ShowGlow(tex, color)
-    if color then
-        tex:SetVertexColor(color[1], color[2], color[3], GLOW_ALPHA)
-        tex:Show()
+-- A solid ring and a soft one. On a nameplate both sit outside the health bar, the soft one
+-- outermost; on a raid frame both sit inside the frame's edge, the soft one innermost, so
+-- neighbouring frames don't cover them.
+local function NewBorder(parent, layer, anchor, outside)
+    local border = {}
+    if outside then
+        border.line = NewRing(parent, layer, 2, anchor, PLATE_GAP + LINE, LINE)
+        border.soft = NewRing(parent, layer, 1, anchor, PLATE_GAP + LINE + SOFT, SOFT)
     else
-        tex:Hide()
+        border.line = NewRing(parent, layer, 2, anchor, 0, LINE)
+        border.soft = NewRing(parent, layer, 1, anchor, -LINE, SOFT)
+    end
+    return border
+end
+
+local function ShowBorder(border, color)
+    for _, tex in ipairs(border.line) do
+        if color then
+            tex:SetVertexColor(color[1], color[2], color[3], 1)
+            tex:Show()
+        else
+            tex:Hide()
+        end
+    end
+    for _, tex in ipairs(border.soft) do
+        if color then
+            tex:SetVertexColor(color[1], color[2], color[3], SOFT_ALPHA)
+            tex:Show()
+        else
+            tex:Hide()
+        end
     end
 end
 
--- Behind the health bar of Blizzard's nameplate (or Plater's), reaching a little past it.
+-- Around the health bar of Blizzard's nameplate (or Plater's).
 local function UpdatePlate(unit)
     local plate = plates[unit]
     if not plate then return end
-    local tex = plate.FriendGlowGlow
-    if not tex then
-        tex = NewGlow(plate, "BACKGROUND")
+    local border = plate.FriendGlowBorder
+    if not border then
         local uf = plate.UnitFrame
         local anchor = (uf and (uf.HealthBarsContainer or uf.healthBar))
             or (plate.unitFrame and plate.unitFrame.healthBar) or plate
-        tex:SetPoint("TOPLEFT", anchor, "TOPLEFT", -PLATE_GLOW_PAD, PLATE_GLOW_PAD)
-        tex:SetPoint("BOTTOMRIGHT", anchor, "BOTTOMRIGHT", PLATE_GLOW_PAD, -PLATE_GLOW_PAD)
-        plate.FriendGlowGlow = tex
+        border = NewBorder(plate, "ARTWORK", anchor, true)
+        plate.FriendGlowBorder = border
     end
-    ShowGlow(tex, ColorFor(unit))
+    ShowBorder(border, ColorFor(unit))
 end
 
--- Blizzard's raid and party frames (CompactUnitFrame): the glow fills the frame's edges.
+-- Blizzard's raid and party frames (CompactUnitFrame): a border just inside the frame's edge.
 -- Nameplates use the same frame type; they are handled by UpdatePlate instead.
 local function UpdateUnitFrame(frame)
     if frame:IsForbidden() then return end
     local unit = frame.unit
     if type(unit) == "string" and unit:find("^nameplate") then return end
     unitFrames[frame] = true
-    local tex = frame.FriendGlowGlow
-    if not tex then
+    local border = frame.FriendGlowBorder
+    if not border then
         if not unit then return end
-        tex = NewGlow(frame, "OVERLAY")
-        tex:SetAllPoints()
-        frame.FriendGlowGlow = tex
+        border = NewBorder(frame, "OVERLAY", frame, false)
+        frame.FriendGlowBorder = border
     end
-    ShowGlow(tex, unit and ColorFor(unit))
+    ShowBorder(border, unit and ColorFor(unit))
 end
 
 local function UpdateAll()
@@ -226,7 +263,7 @@ local function Command(text)
         for i, name in ipairs(COLOR_ORDER) do names[i] = ColorText({ name = name, color = name }) end
         Say("colours: " .. table.concat(names, ", ") .. ", or a hex code like ff8800.")
     else
-        Say("a coloured glow on raid frames and nameplates for the names on your list:")
+        Say("a coloured border on raid frames and nameplates for the names on your list:")
         print("  /fglow add Fader Tom green - add a name (or change its colour)")
         print("  /fglow remove Fader Tom - take it off the list")
         print("  /fglow list, /fglow colors")
@@ -254,7 +291,7 @@ events:SetScript("OnEvent", function(_, event, unit)
         UpdatePlate(unit)
     elseif event == "NAME_PLATE_UNIT_REMOVED" then
         local plate = plates[unit]
-        if plate and plate.FriendGlowGlow then plate.FriendGlowGlow:Hide() end
+        if plate and plate.FriendGlowBorder then ShowBorder(plate.FriendGlowBorder, nil) end
         plates[unit] = nil
     elseif event == "GROUP_ROSTER_UPDATE" then
         -- A raid slot can get a new player without its frame changing unit.

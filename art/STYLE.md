@@ -8,6 +8,6 @@ FriendGlow's art comes from the same workshop as Stjartgruppen's: follow
   converted with `python -I make_icon.py` (rembg, 128x128 32-bit bottom-up TGA).
 - **Preview** (`preview.jpg`, top of the README): an illustration of the idea, painted without the style
   reference (with it, the model paints the ring into the scene): `python -I comfy.py source/preview.png preview --seed 1234`.
-  It shows glowing characters; say near it that in game the glow is on raid frames and nameplates.
-- The glow in game is Blizzard's `bags-glow-white` atlas, tinted per name. The colours are `COLORS` in `FriendGlow.lua`.
+  It shows glowing characters; say near it that in game the highlight is a border on raid frames and nameplates.
+- The highlight in game is an even border drawn from plain strips (a solid line and a fainter band), tinted per name; no stretched texture. The colours are `COLORS` in `FriendGlow.lua`.
 - The style reference is Stjartgruppen's `art-bible/source/wheel-ring.png` (a sibling project, not in this repo).

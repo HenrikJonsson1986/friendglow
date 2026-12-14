@@ -6,7 +6,7 @@ globals = {
 }
 
 read_globals = {
-    "CreateFrame", "print", "C_NamePlate", "C_Texture", "C_Timer", "Menu",
+    "CreateFrame", "print", "C_NamePlate", "C_Timer", "PixelUtil", "Menu",
     "UnitExists", "UnitName", "issecretvalue",
     "hooksecurefunc", "CompactUnitFrame_UpdateAll",
     "strtrim", "wipe",
